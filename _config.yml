@@ -1,0 +1,17 @@
+title: AI 에이전트 소식
+description: AI 에이전트 관련 새 사례와 규제를 매일 하나씩 모으는 기록장
+lang: ko
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+# 소식정리.md를 사이트 첫 화면으로 쓴다.
+defaults:
+  - scope:
+      path: "소식정리.md"
+    values:
+      permalink: /
+      layout: default
+exclude:
+  - README.md
+  - CLAUDE.md
+  - scripts
