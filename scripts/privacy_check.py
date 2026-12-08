@@ -6,12 +6,20 @@ git이 추적하는 모든 텍스트 파일(스테이징된 파일 포함)을 �
 공개되면 안 되는 문자열이 있으면 종료 코드 1로 끝난다.
 찾은 값은 로그에도 남지 않도록 가려서 출력한다.
 """
+import hashlib
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 SELF = Path(__file__).resolve()
+
+# 글자로 읽을 수 없는 파일은 내용을 검사할 수 없어 막는다.
+# 사람이 직접 확인한 파일만 경로와 내용 지문(SHA-256)을 함께 적어 통과시킨다.
+# 파일을 바꾸면 지문이 달라져 다시 막히므로, 새 파일을 확인한 뒤 지문을 고쳐 적는다.
+ALLOWED_BINARY = {
+    "docs/demo.gif": "9abcc7d921aa1c51cafc006340f6c91a9ee19cc0f62bef3226a74bd4458930ad",  # README의 설명 영상
+}
 
 # 기사 주소 속 일련번호를 개인 번호로 잘못 잡지 않도록,
 # 아래 규칙은 URL을 지운 줄에만 적용한다. 키·토큰 규칙은 URL 안도 검사한다.
@@ -69,6 +77,9 @@ def main() -> int:
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if ALLOWED_BINARY.get(path.as_posix()) == digest:
+                continue
             findings.append((path, 0, "텍스트가 아닌 파일", path.name))
             continue
         for lineno, line in enumerate(text.splitlines(), 1):
